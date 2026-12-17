@@ -1,8 +1,15 @@
 # NaWFstore
 
-English | [Русский](README.ru.md)
+English | [Русский](README.ru.md) · [Documentation](docs/README.md) · [Provenance](PROVENANCE.md) · [MIT](LICENSE)
 
 NaWFstore manages Wi-Fi profiles, station reconnects and optional SoftAP sessions. The portable C++20 core uses injected storage, radio and clock interfaces. The ESP-IDF port supplies NVS, Wi-Fi and a monotonic clock. The transport-independent console parser accepts character input. Applications own their UI, task scheduling and provisioning transport. Licensed under MIT.
+
+## Documentation
+
+- [Documentation Index](docs/README.md)
+- [Architecture & Lifecycle](docs/readme_architecture.md)
+- [NVS Storage & `NWF1` Format](docs/readme_nvs_storage.md)
+- [Integration, Build Switches & Host Tests](docs/readme_integration.md)
 
 ## Integration
 
@@ -18,7 +25,7 @@ Initialize NVS and the default ESP event loop in the application, initialize `Es
 
 In the default `StartupPolicy::application` mode, the application passes its boot defaults in `Config`. Defaults enable Wi-Fi without a time limit. `set_startup` updates the live configuration in this mode. Persist it separately in the application if desired. Profile changes preserve any pre-existing NWF1 startup fields.
 
-A single-product firmware can explicitly select `StartupPolicy::stored` to load and save the startup setting alongside the profiles. MAIN uses this mode for compatibility with existing settings. When several firmwares share a board, each can choose whether to honor those settings.
+A single-product firmware can explicitly select `StartupPolicy::stored` to load and save the startup setting alongside the profiles. `NaDash` uses this mode for compatibility with persisted startup settings. When several firmwares share a board (such as `NaFlexDeck` managing its own startup policy), each can choose whether to honor those stored settings.
 
 Enabled profiles are tried in descending priority, preserving order for ties. A working link is kept. `ConnectionTiming` can override the default attempt timeout (20 s), delay between profiles (250 ms) and delay after a cycle (15 s).
 
@@ -30,4 +37,4 @@ Enabled profiles are tried in descending priority, preserving order for ties. A 
 - `nvs_save_uncertain` means a commit or verification failed and the candidate may already be durable. Restart the firmware to reload from flash before trying another persisted edit.
 - The ESP-IDF radio keeps its station configuration in RAM. Credentials in NVS require device-level NVS encryption for protection at rest. Keep real credentials out of Git and ordinary diagnostics.
 
-Other build switches are `NAWFSTORE_WITH_NVS`, `NAWFSTORE_WITH_CONSOLE`, `NAWFSTORE_WITH_SOFTAP` and `NAWFSTORE_WITH_BOOTSTRAP`. `NAWFSTORE_WITH_WEB` is a compatibility define for application adapters. Tests build from `tests/` with CMake and CTest.
+Other build switches are `NAWFSTORE_WITH_NVS`, `NAWFSTORE_WITH_CONSOLE`, `NAWFSTORE_WITH_SOFTAP` and `NAWFSTORE_WITH_BOOTSTRAP`. `NAWFSTORE_WITH_WEB` is a compatibility define for application adapters. Tests build from `tests/` with CMake and CTest. See [Integration & Tests](docs/readme_integration.md) for details.
